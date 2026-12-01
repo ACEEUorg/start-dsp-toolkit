@@ -32,7 +32,7 @@ export default {
   "cookie.message": "Χρησιμοποιούμε Google Analytics για να κατανοήσουμε πώς οι επισκέπτες χρησιμοποιούν τον ιστότοπό μας και να βελτιώσουμε την εμπειρία σας. Αυτό μας βοηθά να μετρήσουμε ποια εκπαιδευτικά εργαλεία είναι τα πιο χρήσιμα. Ανωνυμοποιούμε τις διευθύνσεις IP και δεν συλλέγουμε προσωπικά δεδομένα. Κάνοντας κλικ στο \"Αποδοχή\", συναινείτε στη χρήση των cookies για σκοπούς ανάλυσης.",
   "cookie.accept": "Αποδοχή",
   "cookie.decline": "Απόρριψη",
-  "footer.euDisclaimer": "Το έργο αυτό χρηματοδοτήθηκε με την υποστήριξη της Ευρωπαϊκής Επιτροπής. Ο συντάκτης είναι αποκλειστικά υπεύθυνος για την παρούσα έκδοση (ανακοίνωση) και η Επιτροπή δεν φέρει καμία ευθύνη για οποιαδήποτε χρήση των πληροφοριών που περιέχονται σε αυτήν. Σύμφωνα με το νέο πλαίσιο GDPR, σημειώστε ότι η Σύμπραξη θα επεξεργαστεί τα προσωπικά σας δεδομένα αποκλειστικά για το συμφέρον και το σκοπό του έργου και χωρίς καμία επιφύλαξη των δικαιωμάτων σας.",
+  "footer.euDisclaimer": "Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the Erasmus+ National Agency for Higher Education at the German Academic Exchange Service (DAAD). Neither the European Union nor the granting authority can be held responsible for them.",
   "footer.euLogoAlt": "Με τη συγχρηματοδότηση της Ευρωπαϊκής Ένωσης",
   "language.en": "English",
   "language.es": "Español",

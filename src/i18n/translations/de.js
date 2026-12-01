@@ -32,7 +32,7 @@ export default {
   "cookie.message": "Wir verwenden Google Analytics, um zu verstehen, wie Besucher unsere Website nutzen, und um Ihre Erfahrung zu verbessern. Dies hilft uns zu messen, welche Bildungstools am nützlichsten sind. Wir anonymisieren IP-Adressen und sammeln keine persönlichen Informationen. Durch Klicken auf \"Akzeptieren\" stimmen Sie unserer Verwendung von Cookies zu Analyse-Zwecken zu.",
   "cookie.accept": "Akzeptieren",
   "cookie.decline": "Ablehnen",
-  "footer.euDisclaimer": "Dieses Projekt wurde mit Unterstützung der Europäischen Kommission finanziert. Der Autor ist allein verantwortlich für diese Veröffentlichung (Kommunikation) und die Kommission übernimmt keine Verantwortung für jegliche Nutzung der darin enthaltenen Informationen. In Übereinstimmung mit dem neuen GDPR-Rahmen beachten Sie bitte, dass die Partnerschaft Ihre persönlichen Daten nur im alleinigen Interesse und Zweck des Projekts verarbeiten wird und ohne Ihre Rechte zu beeinträchtigen.",
+  "footer.euDisclaimer": "Von der Europäischen Union finanziert. Die geäußerten Ansichten und Meinungen entsprechen jedoch ausschließlich denen des Autors bzw. der Autoren und spiegeln nicht zwingend die der Europäischen Union oder der Nationalen Agentur für Erasmus+ Hochschulzusammenarbeit im Deutschen Akademischen Austauschdienst (DAAD) wider. Weder die Europäische Union noch die Bewilligungsbehörde können dafür verantwortlich gemacht werden.",
   "footer.euLogoAlt": "Gefördert von der Europäischen Union",
   "language.en": "English",
   "language.es": "Español",
