@@ -7,6 +7,7 @@ import TranslationDisclaimer from "./components/TranslationDisclaimer";
 import ToolboxPage from "./pages/ToolboxPage";
 import ToolDetailPage from "./pages/ToolDetailPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ImageCreditsPage from "./pages/ImageCreditsPage";
 import { initializeAnalytics, trackPageView } from "./utils/analytics";
 import { useTranslation, useLanguage } from "./i18n/hooks";
 
@@ -31,6 +32,8 @@ export default function App() {
     } else if (location.pathname.startsWith("/tool/")) {
       const toolNumber = location.pathname.split("/")[2];
       title = `Tool ${toolNumber} - Start-DSP Toolbox`;
+    } else if (location.pathname === "/image-credits") {
+      title = "Image Credits - Start-DSP Toolbox";
     }
 
     trackPageView(path, title, language);
@@ -54,6 +57,7 @@ export default function App() {
             <Route path="/" element={<ToolboxPage />} />
             <Route path="/toolbox" element={<ToolboxPage />} />
             <Route path="/tool/:number" element={<ToolDetailPage />} />
+            <Route path="/image-credits" element={<ImageCreditsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </div>
