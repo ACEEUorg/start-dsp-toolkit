@@ -106,7 +106,7 @@ export default function Toolbox() {
         </p>
         <div className="w-full md:w-[45%] md:shrink-0">
           <YouTubeEmbed
-            videoId="FPFReC77p00"
+            videoId="Xsu4oQzqZxk"
             posterSrc={`${import.meta.env.BASE_URL}assets/images/toolbox-video-poster.jpg`}
             title={t("video.title")}
           />
