@@ -4,13 +4,19 @@ import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
+// Code that runs in Node (admin server and build scripts) rather than the browser
+const nodeFiles = [
+  'src/index.js',
+  'src/{api,lib,scripts}/**/*.js',
+  'scripts/**/*.js',
+]
+
 export default [
   { ignores: ['dist'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
       parserOptions: {
         ecmaVersion: 'latest',
         ecmaFeatures: { jsx: true },
@@ -35,5 +41,14 @@ export default [
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    files: ['**/*.{js,jsx}'],
+    ignores: nodeFiles,
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: nodeFiles,
+    languageOptions: { globals: globals.node },
   },
 ]

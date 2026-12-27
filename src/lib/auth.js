@@ -48,7 +48,7 @@ export function getUserPermissions(userId) {
   let perms = {};
   try {
     perms = user.permissions ? JSON.parse(user.permissions) : {};
-  } catch (e) {
+  } catch {
     perms = {};
   }
   

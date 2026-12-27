@@ -7,11 +7,8 @@ import { logAudit, getDb } from '../lib/db.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SRC_DIR = join(__dirname, '..');
-const PROJECT_ROOT = join(__dirname, '..', '..');
 
 const router = Router();
-
-const SUPPORTED_LANGUAGES = ['en', 'es', 'de', 'el'];
 
 // Middleware to check language permission
 function requireLanguagePermission(req, res, next) {
@@ -36,7 +33,7 @@ function requireLanguagePermission(req, res, next) {
   let perms = {};
   try {
     perms = user.permissions ? JSON.parse(user.permissions) : {};
-  } catch (e) {
+  } catch {
     perms = {};
   }
   

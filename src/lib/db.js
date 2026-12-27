@@ -36,7 +36,7 @@ export function initDb() {
   // Add permissions column if it doesn't exist (for existing databases)
   try {
     db.exec(`ALTER TABLE users ADD COLUMN permissions TEXT DEFAULT '{}'`);
-  } catch (e) {
+  } catch {
     // Column already exists
   }
 

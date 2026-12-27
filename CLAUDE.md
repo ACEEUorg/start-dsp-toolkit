@@ -48,7 +48,7 @@ Both of the site's data sources are **generated and gitignored**. A fresh clone 
 Frontmatter fields: `number`, `name`, `image`, `summary`, `description`, `outcomes`, `instructions`, `benefits`, `purpose`, `prerequisiteTools`, `partner`, `links[{title,url}]`. `purpose` is the only filter facet, and its dropdown options are derived from the per-language files — so purpose strings must match exactly across tools within a language.
 
 **UI strings:**
-`src/i18n/translations/{lang}.yml` → `scripts/generate-translations-js.js` → `{lang}.js` → imported statically by `src/i18n/I18nContext.jsx`. Edit the `.yml`, never the `.js`. Adding a language requires touching `scripts/generate-translations-js.js`, `I18nContext.jsx`, `LanguageSelector.jsx`, and the language arrays in `scripts/generate-tools-json.js`, `src/lib/files.js`, `src/api/tools.js`, `src/api/translations.js`.
+`src/i18n/translations/{lang}.yml` → `scripts/generate-translations-js.js` → `{lang}.js` → imported statically by `src/i18n/I18nContext.jsx`. Edit the `.yml`, never the `.js`. Adding a language requires touching `scripts/generate-translations-js.js`, `I18nContext.jsx`, `LanguageSelector.jsx`, and the language arrays in `scripts/generate-tools-json.js`, `src/api/tools.js`, `src/api/translations.js`, `src/lib/auth.js`.
 
 **Two copies of the tools generator exist:** `scripts/generate-tools-json.js` (build-time) and `src/scripts/generate-tools-json.js` (spawned by the admin after every tool write). They have drifted — only the root one decodes HTML entities and appends trailing punctuation to `summary`/`description`. Changes to generation logic must be applied to both, or admin-saved JSON will differ from CI-built JSON.
 

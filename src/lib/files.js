@@ -1,14 +1,10 @@
 import fs from 'fs';
-import path from 'path';
 import matter from 'gray-matter';
-import yaml from 'js-yaml';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const contentRoot = join(__dirname, '..', '..', 'content');
-
-const LANGUAGES = ['en', 'es', 'de', 'el'];
 
 export function getToolsDir(lang) {
   return join(contentRoot, 'tools', lang);

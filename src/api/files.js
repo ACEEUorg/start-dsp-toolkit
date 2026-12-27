@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { requireAuth, requireRole } from '../lib/auth.js';
+import { requireAuth } from '../lib/auth.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..');
@@ -127,7 +127,7 @@ router.delete('/files', requireAuth, (req, res) => {
   try {
     fs.unlinkSync(fullPath);
     res.json({ success: true, path: filePath });
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: 'Failed to delete file' });
   }
 });
@@ -156,7 +156,7 @@ router.put('/files/rename', requireAuth, (req, res) => {
     fs.renameSync(oldFullPath, newFullPath);
     const newPath = oldPath.replace(/[^/]+$/, newName);
     res.json({ success: true, oldPath, newPath });
-  } catch (err) {
+  } catch {
     res.status(500).json({ error: 'Failed to rename file' });
   }
 });
