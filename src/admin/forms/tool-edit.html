@@ -630,7 +630,10 @@
           body: formData
         });
         
-        if (!res.ok) throw new Error('Upload failed');
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Upload failed');
+        }
         
         const data = await res.json();
         selectFile(data.path);
@@ -770,7 +773,7 @@
       <div class="modal-body" id="fileList"></div>
       <div class="modal-footer">
         <div class="upload-row">
-          <input type="file" id="fileInput" style="flex:1;">
+          <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.ppt,.pptx" style="flex:1;">
           <button id="uploadBtn" class="btn btn-primary" style="padding:10px 16px;" onclick="uploadFile()">Upload to current folder</button>
         </div>
       </div>

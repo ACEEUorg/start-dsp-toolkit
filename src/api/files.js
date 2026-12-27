@@ -30,6 +30,15 @@ function isPlainFilename(name) {
   return typeof name === 'string' && name !== '.' && name !== '..' && !/[/\\\0]/.test(name);
 }
 
+// Uploads are served from the admin's own origin, so types that can carry scripts
+// (html, svg, xml, js, ...) must stay out. Keep in sync with #fileInput in tool-edit.html.
+const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'xlsm', 'ppt', 'pptx'];
+const TYPE_ERROR = `File type not allowed. Allowed types: ${ALLOWED_EXTENSIONS.join(', ')}`;
+
+function hasAllowedExtension(name) {
+  return ALLOWED_EXTENSIONS.includes(path.extname(name).slice(1).toLowerCase());
+}
+
 // Runs before multer, so nothing is written when the folder is invalid
 function requireValidUploadFolder(req, res, next) {
   req.uploadDir = resolveAssetPath(req.query.folder || '');
@@ -50,16 +59,24 @@ const storage = multer.diskStorage({
     cb(null, req.uploadDir);
   },
   filename: (req, file, cb) => {
-    if (!isPlainFilename(file.originalname)) {
-      return cb(Object.assign(new Error('Invalid file name'), { status: 400 }));
-    }
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     cb(null, uniqueSuffix + '-' + file.originalname);
   }
 });
 
+// Runs before the storage callbacks, so rejected files are never written
+function checkFile(req, file, cb) {
+  let message = null;
+  if (!isPlainFilename(file.originalname)) message = 'Invalid file name';
+  else if (!hasAllowedExtension(file.originalname)) message = TYPE_ERROR;
+  
+  if (message) return cb(Object.assign(new Error(message), { status: 400 }));
+  cb(null, true);
+}
+
 const upload = multer({ 
   storage,
+  fileFilter: checkFile,
   limits: { fileSize: 50 * 1024 * 1024 } // 50MB
 });
 
@@ -209,6 +226,11 @@ router.put('/files/rename', requireAuth, (req, res) => {
   
   if (!fs.existsSync(oldFullPath)) {
     return res.status(404).json({ error: 'File not found' });
+  }
+  
+  // Otherwise an allowed upload could be turned into e.g. an .html file afterwards
+  if (fs.statSync(oldFullPath).isFile() && !hasAllowedExtension(newName)) {
+    return res.status(400).json({ error: TYPE_ERROR });
   }
   
   if (fs.existsSync(newFullPath)) {
