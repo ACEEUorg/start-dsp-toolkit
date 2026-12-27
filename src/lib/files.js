@@ -6,6 +6,17 @@ import { dirname, join } from 'path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const contentRoot = join(__dirname, '..', '..', 'content');
 
+// gray-matter evaluates front matter marked as JavaScript ("---js"). Never do that here.
+const MATTER_OPTIONS = {
+  engines: {
+    javascript: {
+      parse() {
+        throw new Error('JavaScript front matter is not supported');
+      }
+    }
+  }
+};
+
 // lang and filename come from the URL. Both functions return null for anything that is not
 // a plain language code / markdown filename, so no path can leave content/tools/{lang}.
 export function getToolsDir(lang) {
@@ -31,7 +42,7 @@ export function listTools(lang) {
   return files.map(filename => {
     const filepath = join(dir, filename);
     const content = fs.readFileSync(filepath, 'utf-8');
-    const { data } = matter(content);
+    const { data } = matter(content, MATTER_OPTIONS);
     
     return {
       filename,
@@ -52,7 +63,7 @@ export function getTool(lang, filename) {
   }
 
   const content = fs.readFileSync(filepath, 'utf-8');
-  const { data, content: body } = matter(content);
+  const { data, content: body } = matter(content, MATTER_OPTIONS);
 
   return {
     filename,
@@ -73,7 +84,7 @@ export function updateTool(lang, filename, data) {
   
   // Read existing file to preserve order of fields
   const existingContent = fs.readFileSync(filepath, 'utf-8');
-  const { data: existingData, content: existingBody } = matter(existingContent);
+  const { data: existingData, content: existingBody } = matter(existingContent, MATTER_OPTIONS);
   
   // Merge: existing frontmatter defaults, then incoming data
   const merged = { ...existingData, ...frontmatter };
@@ -81,8 +92,9 @@ export function updateTool(lang, filename, data) {
   // Preserve body if not provided
   const finalBody = body !== undefined ? body : existingBody;
   
-  // Write back with matter
-  const newContent = matter.stringify(finalBody, merged);
+  // Write back with matter. The body is passed as an object, because a string would be
+  // parsed for front matter of its own.
+  const newContent = matter.stringify({ content: finalBody }, merged);
   fs.writeFileSync(filepath, newContent, 'utf-8');
   
   return getTool(lang, filename);
@@ -126,7 +138,7 @@ export function createTool(lang, data) {
   };
   
   const filepath = join(dir, filename);
-  const content = matter.stringify(data.body || '', frontmatter);
+  const content = matter.stringify({ content: data.body || '' }, frontmatter);
   fs.writeFileSync(filepath, content, 'utf-8');
   
   return { filename, ...frontmatter, body: data.body || '' };

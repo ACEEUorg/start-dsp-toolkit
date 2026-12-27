@@ -534,6 +534,13 @@
       document.getElementById('filePickerModal').classList.remove('show');
     }
 
+    // Strings passed as children become text nodes, so they are never parsed as HTML
+    function createEl(tag, props, ...children) {
+      const el = Object.assign(document.createElement(tag), props);
+      el.append(...children);
+      return el;
+    }
+
     async function loadFiles(folder) {
       currentFolder = folder;
       const container = document.getElementById('fileList');
@@ -543,25 +550,30 @@
         const res = await fetch(`/api/files/files?folder=${encodeURIComponent(folder.replace('/assets/', ''))}`);
         const data = await res.json();
         
-        let html = '';
+        // File and folder names are user input: build DOM nodes, never HTML strings
+        const items = [];
         
         // Breadcrumb
-        const parts = folder.replace('/assets/', '').split('/').filter(Boolean);
-        let breadcrumb = '/assets/';
-        html += `<div style="padding:10px;border-bottom:1px solid #e7f4d3;">
-          <a href="#" onclick="loadFiles('/assets/');return false;" style="color:#2d9f88;">/assets</a>`;
-        for (let i = 0; i < parts.length; i++) {
-          breadcrumb += parts[i] + '/';
-          html += ` / <a href="#" onclick="loadFiles('${breadcrumb}');return false;" style="color:#2d9f88;">${parts[i]}</a>`;
+        const folderLink = (label, target) => createEl('a', {
+          href: '#',
+          style: 'color:#2d9f88;',
+          onclick: () => { loadFiles(target); return false; }
+        }, label);
+        const breadcrumb = createEl('div', { style: 'padding:10px;border-bottom:1px solid #e7f4d3;' },
+          folderLink('/assets', '/assets/'));
+        let breadcrumbPath = '/assets/';
+        for (const part of folder.replace('/assets/', '').split('/').filter(Boolean)) {
+          breadcrumbPath += part + '/';
+          breadcrumb.append(' / ', folderLink(part, breadcrumbPath));
         }
-        html += '</div>';
+        items.push(breadcrumb);
         
         // Folders
         for (const f of data.folders || []) {
-          const fullPath = folder + f.name + '/';
-          html += `<div class="file-item folder" onclick="loadFiles('${fullPath}')">
-            <span>📁</span> ${f.name}/
-          </div>`;
+          items.push(createEl('div', {
+            className: 'file-item folder',
+            onclick: () => loadFiles(folder + f.name + '/')
+          }, createEl('span', {}, '📁'), ` ${f.name}/`));
         }
         
         // Files
@@ -572,28 +584,17 @@
                          ['xls','xlsx','xlsm'].includes(ext) ? '📗' : 
                          ['doc','docx'].includes(ext) ? '📘' : '📄';
           
-          if (isImage) {
-            html += `<div class="file-item file-with-thumb">
-              <img src="${f.path}" class="file-thumb" onerror="this.style.display='none'">
-              <span class="file-name" onclick="selectFile('${f.path}')">${f.name}</span>
-              <button class="file-rename" onclick="renameFile('${f.path}', '${f.name}');event.stopPropagation();" title="Rename">✏️</button>
-              <button class="file-delete" onclick="deleteFile('${f.path}', '${f.name}');event.stopPropagation();" title="Delete">🗑️</button>
-            </div>`;
-          } else {
-            html += `<div class="file-item">
-              <span>${docIcon}</span>
-              <span class="file-name" onclick="selectFile('${f.path}')">${f.name}</span>
-              <button class="file-rename" onclick="renameFile('${f.path}', '${f.name}');event.stopPropagation();" title="Rename">✏️</button>
-              <button class="file-delete" onclick="deleteFile('${f.path}', '${f.name}');event.stopPropagation();" title="Delete">🗑️</button>
-            </div>`;
-          }
+          items.push(createEl('div', { className: isImage ? 'file-item file-with-thumb' : 'file-item' },
+            isImage
+              ? createEl('img', { src: f.path, className: 'file-thumb', onerror: (e) => { e.target.style.display = 'none'; } })
+              : createEl('span', {}, docIcon),
+            createEl('span', { className: 'file-name', onclick: () => selectFile(f.path) }, f.name),
+            createEl('button', { className: 'file-rename', title: 'Rename', onclick: () => renameFile(f.path, f.name) }, '✏️'),
+            createEl('button', { className: 'file-delete', title: 'Delete', onclick: () => deleteFile(f.path, f.name) }, '🗑️')
+          ));
         }
         
-        if (html === '') {
-          html = '<p style="padding:20px;color:#999;">Empty folder</p>';
-        }
-        
-        container.innerHTML = html;
+        container.replaceChildren(...items);
       } catch (err) {
         container.innerHTML = '<p style="padding:20px;color:#c00;">Failed to load files</p>';
       }

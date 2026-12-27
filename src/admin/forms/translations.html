@@ -280,9 +280,9 @@
             <div class="key">${escapeHtml(key)}</div>
             <input type="text" 
                    value="${escapeHtml(value)}" 
-                   onchange="updateValue('${escapeAttr(key)}', this.value)"
+                   onchange="updateValue(${escapeHtml(JSON.stringify(key))}, this.value)"
                    placeholder="Not translated">
-            <button class="delete" onclick="deleteKey('${escapeAttr(key)}')" title="Delete">×</button>
+            <button class="delete" onclick="deleteKey(${escapeHtml(JSON.stringify(key))})" title="Delete">×</button>
           </div>
         `;
       }
@@ -300,10 +300,6 @@
                  .replace(/</g, '&lt;')
                  .replace(/>/g, '&gt;')
                  .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(text) {
-      return text.replace(/'/g, "\\'");
     }
 
     function updateValue(key, value) {

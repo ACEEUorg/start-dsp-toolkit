@@ -305,7 +305,7 @@
         const tbody = document.getElementById('toolsBody');
         tbody.innerHTML = data.tools.map(tool => `
           <tr>
-            <td>${tool.number}</td>
+            <td>${escapeHtml(tool.number)}</td>
             <td>${escapeHtml(tool.name)}</td>
             <td>${escapeHtml(tool.purpose || '-')}</td>
             <td>${escapeHtml(tool.partner || '-')}</td>
