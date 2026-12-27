@@ -6,18 +6,23 @@ import { dirname, join } from 'path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const contentRoot = join(__dirname, '..', '..', 'content');
 
+// lang and filename come from the URL. Both functions return null for anything that is not
+// a plain language code / markdown filename, so no path can leave content/tools/{lang}.
 export function getToolsDir(lang) {
+  if (typeof lang !== 'string' || !/^[a-z]{2}$/.test(lang)) return null;
   return join(contentRoot, 'tools', lang);
 }
 
 export function getToolPath(lang, filename) {
-  return join(getToolsDir(lang), filename);
+  const dir = getToolsDir(lang);
+  if (!dir || typeof filename !== 'string' || !/^[\w.-]+\.md$/.test(filename)) return null;
+  return join(dir, filename);
 }
 
 export function listTools(lang) {
   const dir = getToolsDir(lang);
   
-  if (!fs.existsSync(dir)) {
+  if (!dir || !fs.existsSync(dir)) {
     return [];
   }
 
@@ -42,7 +47,7 @@ export function listTools(lang) {
 export function getTool(lang, filename) {
   const filepath = getToolPath(lang, filename);
   
-  if (!fs.existsSync(filepath)) {
+  if (!filepath || !fs.existsSync(filepath)) {
     return null;
   }
 
@@ -59,7 +64,7 @@ export function getTool(lang, filename) {
 export function updateTool(lang, filename, data) {
   const filepath = getToolPath(lang, filename);
   
-  if (!fs.existsSync(filepath)) {
+  if (!filepath || !fs.existsSync(filepath)) {
     throw new Error(`Tool not found: ${lang}/${filename}`);
   }
 
@@ -86,10 +91,16 @@ export function updateTool(lang, filename, data) {
 export function createTool(lang, data) {
   const dir = getToolsDir(lang);
   
+  if (!dir) {
+    throw new Error(`Invalid language: ${lang}`);
+  }
+  
   // Find next number
   const existing = listTools(lang);
   const maxNumber = existing.reduce((max, t) => Math.max(max, t.number || 0), 0);
-  const number = data.number || maxNumber + 1;
+  // The number becomes part of the filename, so accept nothing but a positive integer
+  const requested = Number(data.number);
+  const number = Number.isInteger(requested) && requested > 0 ? requested : maxNumber + 1;
   
   // Generate filename
   const slug = (data.name || 'new-tool')
@@ -124,7 +135,7 @@ export function createTool(lang, data) {
 export function deleteTool(lang, filename) {
   const filepath = getToolPath(lang, filename);
   
-  if (!fs.existsSync(filepath)) {
+  if (!filepath || !fs.existsSync(filepath)) {
     throw new Error(`Tool not found: ${lang}/${filename}`);
   }
   
